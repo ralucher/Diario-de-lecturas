@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lecturas">
+<meta name="theme-color" content="#e9c3cd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%2214%22 y=%228%22 width=%2236%22 height=%2248%22 rx=%224%22 fill=%22%23d63f73%22/%3E%3Crect x=%2214%22 y=%228%22 width=%227%22 height=%2248%22 fill=%22%23a52a58%22/%3E%3Cpath d=%22M32 24l3 6 6 .8-4.5 4.2 1.1 6.2L32 38l-5.6 3.2 1.1-6.2L23 30.8l6-.8z%22 fill=%22%23f6c23e%22/%3E%3C/svg%3E">
+<title>Diario de Lecturas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800&family=Cinzel:wght@500;700&display=swap">
+<style>
+/* Layout: dotted-grid desk; left a taped form card, right a ring-binder planner page "Libros leídos" with a 3-column grid of covers + stars and empty outlined books waiting to be filled. */
+:root{
+  --paper:#fbf8fd; --dot:#ddd3e6; --ink:#3d3550; --ink-soft:#7a7090;
+  --card:#ffffff; --line:#ebe3f1;
+  --lav:#c9b8ef; --rose:#f6bfcf; --sage:#b9dcc4; --butter:#fbe3a2; --sky:#b8d8f2;
+  --binder:#e9c3cd; --binder-edge:#d7a6b3; --ring:#c9c6cf; --page:#ffffff;
+  --outline:#2f2a38; --accent:#8b6fd6; --star:#f6c23e; --danger:#d0607a;
+  --f-hand:"Gaegu","Comic Sans MS",cursive; --f-body:"Nunito",system-ui,-apple-system,sans-serif; --f-cover:"Cinzel",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1f1b29; --dot:#3a3349; --ink:#efe8fa; --ink-soft:#b3a8c8; --card:#2a2437; --line:#3d3550;
+  --lav:#7f6bb3; --rose:#b07386; --sage:#6f9a7f; --butter:#b59c58; --sky:#6a8fb0;
+  --binder:#7a5560; --binder-edge:#5c3f48; --ring:#8c8794; --page:#f7f4f8;
+  --outline:#2f2a38; --accent:#b9a2ff; --star:#f6c23e; --danger:#f08aa2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1f1b29; --dot:#3a3349; --ink:#efe8fa; --ink-soft:#b3a8c8; --card:#2a2437; --line:#3d3550;
+  --lav:#7f6bb3; --rose:#b07386; --sage:#6f9a7f; --butter:#b59c58; --sky:#6a8fb0;
+  --binder:#7a5560; --binder-edge:#5c3f48; --ring:#8c8794; --page:#f7f4f8;
+  --outline:#2f2a38; --accent:#b9a2ff; --star:#f6c23e; --danger:#f08aa2; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--paper)}
+body{margin:0}
+body{background:var(--paper);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.4px);background-size:22px 22px;
+  color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1150px;margin:0 auto;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+h1,h2,h3{font-family:var(--f-hand);font-weight:700;margin:0;text-wrap:balance;line-height:1.1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* ---- form card ---- */
+.panel{position:relative;background:var(--card);border-radius:6px;padding:26px 20px 20px;box-shadow:0 2px 0 var(--line);min-width:0}
+.tape{position:absolute;top:-11px;left:24px;height:24px;width:100px;opacity:.85;transform:rotate(-4deg);border-radius:2px;
+  background:repeating-linear-gradient(45deg,var(--rose) 0 8px,color-mix(in srgb,var(--rose) 70%,var(--card)) 8px 16px)}
+.panel h2{font-size:2rem;margin-bottom:12px}
+form{display:flex;flex-direction:column;gap:14px}
+label,.flabel{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.82rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+input[type=text]{width:100%;border:none;border-bottom:2px dashed var(--line);background:transparent;padding:8px 2px;font-size:1.05rem;text-transform:none;letter-spacing:0;color:var(--ink)}
+input[type=text]:focus{outline:none;border-bottom-color:var(--accent)}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:none;padding:2px;cursor:pointer;line-height:0}
+.stars svg{width:38px;height:38px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swatches button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.1)}
+.photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo-row img{width:48px;height:68px;object-fit:cover;border-radius:3px;border:2px solid var(--outline)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:2px solid var(--line)}
+.btn.small{padding:7px 14px;font-size:.85rem}
+.btn.danger{background:var(--danger)}
+.hint{font-size:.85rem;color:var(--ink-soft);margin:0}
+.err{color:var(--danger);font-weight:700;font-size:.9rem;margin:0}
+.status{font-size:.8rem;color:var(--ink-soft)}
+.backup{display:flex;gap:8px;flex-wrap:wrap}
+.backup .btn.ghost{color:#5d5568;border-color:#e4dcea}
+
+/* ---- binder + planner page ---- */
+.binder{background:var(--binder);border-radius:14px;padding:16px 16px 16px 10px;box-shadow:inset 0 0 0 2px var(--binder-edge),0 6px 18px rgba(60,40,70,.12);min-width:0}
+.page{position:relative;background:var(--page);border-radius:4px 10px 10px 4px;padding:30px 28px 36px 64px;min-height:600px;color:#2f2a38}
+.rings{position:absolute;left:-10px;top:40px;bottom:40px;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.rings span{display:block;width:52px;height:16px;border-radius:10px;background:linear-gradient(180deg,#f2f1f4,var(--ring) 60%,#9d99a5);box-shadow:0 2px 3px rgba(0,0,0,.18)}
+.page h2{font-family:var(--f-hand);font-size:clamp(2.6rem,6vw,3.6rem);text-align:center;color:#2f2a38;margin-bottom:6px}
+.page h2 span{background:linear-gradient(transparent 62%,#fbe3a2 62% 90%,transparent 90%);padding-inline:6px}
+.pace{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:6px 0 26px;font-family:var(--f-hand);font-size:1.3rem;color:#2f2a38}
+.pace .chip{padding:2px 12px;border-radius:4px;transform:rotate(var(--r,0deg));font-variant-numeric:tabular-nums}
+.pace b{font-size:1.6rem}
+.pace .c1{background:#e7dcfb;--r:-2deg}.pace .c2{background:#d6efdf;--r:1.5deg}.pace .c3{background:#fde9b4;--r:-1deg}.pace .c4{background:#fbd7e2;--r:2deg}
+
+.books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 26px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:none;padding:0;cursor:pointer;color:inherit;min-width:0}
+.book{position:relative;width:100%;max-width:150px;aspect-ratio:3/4.1}
+/* outline drawing: back page edge + spine */
+.book::before{content:"";position:absolute;inset:-6px 4px 6px -2px;border:2px solid var(--outline);border-radius:4px 6px 2px 2px;background:#fff}
+.book .front{position:absolute;inset:0;border:2px solid var(--outline);border-radius:2px 4px 4px 2px;overflow:hidden;background:#fff;
+  box-shadow:-8px 0 0 -3px var(--spine,transparent)}
+.book .front::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;background:rgba(0,0,0,.18);z-index:1}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:14% 10% 10% 16%}
+.cover .t{font-family:var(--f-cover);font-weight:700;line-height:1.15;font-size:clamp(.72rem,1.6vw,1rem);text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover .a{font-family:var(--f-cover);font-size:clamp(.55rem,1.1vw,.72rem);letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.cover .orn{width:40%;height:2px;background:currentColor;opacity:.5;border-radius:2px}
+.cover::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(90% 70% at 30% 100%,rgba(0,0,0,.18),transparent 70%);pointer-events:none}
+.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot:hover .book{transform:translateY(-4px) rotate(-1deg)}
+.book{transition:transform .15s}
+.slot .rate{display:flex;gap:2px}
+.slot .rate svg{width:clamp(18px,2.4vw,24px);height:clamp(18px,2.4vw,24px)}
+.slot .days{font-family:var(--f-hand);font-size:1.15rem;line-height:1;color:#5d5568}
+.slot .ex{font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#cfe4f6;color:#2f2a38;border-radius:999px;padding:1px 8px}
+.slot.empty .book .front{background:transparent}
+.slot.empty .plus{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-hand);font-size:2.4rem;color:#b9b2c4;opacity:0;transition:opacity .15s}
+.slot.empty:hover .plus,.slot.empty:focus-visible .plus{opacity:1}
+.slot.editing .book .front{outline:4px solid var(--accent);outline-offset:4px}
+.page-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:28px}
+.page-foot .status{color:#7a7090}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:#5d5568}
+.banner .btn.ghost{color:#5d5568;border-color:#e4dcea}
+
+/* ---- wooden shelf ---- */
+.shelf-panel{grid-column:1/-1}
+.shelf-panel h2{font-size:2rem;margin-bottom:14px}
+.shelf-wrap{overflow-x:auto;padding:12px 0 8px}
+.shelf{display:flex;align-items:flex-end;gap:4px;min-height:200px;padding:0 18px;border-bottom:14px solid #d9b99b;
+  box-shadow:0 6px 0 #b8936f;border-radius:0 0 4px 4px;width:max-content;min-width:100%}
+.spine{position:relative;width:42px;border-radius:4px 4px 1px 1px;cursor:pointer;border:none;padding:12px 0;
+  display:flex;align-items:center;justify-content:center;box-shadow:inset -5px 0 0 rgba(0,0,0,.12),inset 3px 0 0 rgba(255,255,255,.25);transition:transform .15s}
+.spine:hover{transform:translateY(-8px)}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-cover);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.spine::before,.spine::after{content:"";position:absolute;left:6px;right:6px;height:2px;border-radius:2px;background:currentColor;opacity:.45}
+.spine::before{top:10px}.spine::after{bottom:10px}
+.spine.lean{transform:rotate(-6deg);transform-origin:bottom left;margin-left:10px}
+.spine.lean:hover{transform:rotate(-6deg) translateY(-8px)}
+.shelf-empty{font-family:var(--f-hand);font-size:1.4rem;color:var(--ink-soft);padding:60px 0 20px;align-self:center}
+.photo-big{display:flex;flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.95rem;background:var(--sky);color:#2f2a38;border:none}
+.photo-big svg{width:20px;height:20px}
+
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.binder{order:-1}}
+@media (max-width:520px){.page{padding:24px 14px 28px 40px}.rings span{width:38px}.books{gap:22px 14px}}
+@media (prefers-reduced-motion:reduce){.book{transition:none}.slot:hover .book{transform:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="panel" aria-labelledby="formTitle">
+    <div class="tape"></div>
+    <h2 id="formTitle"><span id="formTitleText">Nuevo libro</span></h2>
+    <form id="bookForm" novalidate>
+      <label for="fTitle">Título<input type="text" id="fTitle" autocomplete="off" placeholder="El nombre del viento"></label>
+      <label for="fAuthor">Autor/a<input type="text" id="fAuthor" autocomplete="off" placeholder="Patrick Rothfuss"></label>
+      <div>
+        <div class="flabel" style="margin-bottom:4px">Puntuación</div>
+        <div class="stars" id="starPicker" role="radiogroup" aria-label="Puntuación en estrellas"></div>
+      </div>
+      <div>
+        <div class="flabel" style="margin-bottom:6px">Color de la portada</div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div id="photoBox" hidden>
+        <div class="flabel" style="margin-bottom:6px">Portada real</div>
+        <div class="photo-row">
+          <img id="photoPrev" alt="" hidden>
+          <label class="btn photo-big" for="fPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Hacer o elegir foto</label>
+          <input type="file" id="fPhoto" accept="image/*" hidden>
+          <button type="button" class="btn ghost small" id="photoClear" hidden>Quitar foto</button>
+          <span class="hint" id="photoMsg"></span>
+        </div>
+      </div>
+      <p class="err" id="formErr" hidden></p>
+      <div class="btns">
+        <button class="btn" type="submit" id="saveBtn">Guardar en el diario</button>
+        <button class="btn ghost" type="button" id="cancelBtn" hidden>Cancelar</button>
+        <button class="btn ghost" type="button" id="delBtn" hidden>Borrar</button>
+        <button class="btn danger" type="button" id="delConfirm" hidden>Sí, borrar</button>
+      </div>
+      <p class="hint">Se apunta como terminado hoy. Los días que tardaste se cuentan desde el libro anterior. Toca un libro de la página para editarlo.</p>
+    </form>
+  </section>
+
+  <div class="binder">
+    <section class="page" aria-labelledby="pageTitle">
+      <div class="rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <h2 id="pageTitle"><span>Libros leídos</span></h2>
+      <div class="pace" id="pace"></div>
+      <div class="books" id="books"></div>
+      <div class="page-foot">
+        <div class="banner" id="exampleBanner" hidden><span>Los marcados como <b>ejemplo</b> son de muestra.</span><button class="btn ghost small" type="button" id="clearExamples">Quitar ejemplos</button></div>
+        <span class="backup"><button class="btn ghost small" type="button" id="exportBtn">Guardar copia</button>
+          <label class="btn ghost small" for="importFile" style="flex-direction:row;text-transform:none;letter-spacing:0;font-size:.85rem;color:#5d5568;border-color:#e4dcea">Recuperar copia</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden></span>
+        <span class="status" id="status">Cargando…</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel shelf-panel" aria-labelledby="shelfTitle">
+    <h2 id="shelfTitle">Mi estantería</h2>
+    <div class="shelf-wrap"><div class="shelf" id="shelf"></div></div>
+  </section>
+</div>
+
+<script>
+const COLORS=["#1f8fa3","#d63f73","#2f6fb5","#243b63","#3f8f6b","#7b4bb7","#e07a3f","#f6bfcf","#c9b8ef","#fbe3a2"];
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+let books=[], editingId=null, rating=0, color=COLORS[0], cover=null, store=null, assets=null;
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function starSvg(fill,stroke){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z" fill="${fill?'var(--star)':'none'}" stroke="${stroke||'var(--star)'}" stroke-width="1.7" stroke-linejoin="round"/></svg>`}
+function daysOf(b){const d=Math.round((new Date(b.end)-new Date(b.start))/DAY)+1;return isFinite(d)&&d>0?d:null}
+function today(){const t=new Date();return new Date(t-t.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function textOn(hex){const h=(hex||"#888").replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>165?"#2f2a38":"#fff6e6"}
+function safeUrl(u){return typeof u==="string"&&(u.startsWith("https://")||u.startsWith("data:image/"))?u:null}
+function toDataUrl(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)})}
+
+/* ---------- storage ---------- */
+const local={
+  key:"diario-lecturas-v1",
+  read(){try{return JSON.parse(localStorage.getItem(this.key)||"[]")}catch{return []}},
+  write(a){localStorage.setItem(this.key,JSON.stringify(a))},
+  async save(b){const a=this.read().filter(x=>x.id!==b.id);a.push(b);try{this.write(a)}catch{throw {code:"full"}}books=a;render()},
+  async remove(id){const a=this.read().filter(x=>x.id!==id);try{this.write(a)}catch{}books=a;render()}
+};
+function startLocal(msg){store=local;books=local.read();$("status").textContent=msg;render()}
+
+startLocal("Guardado en esta tablet");$("photoBox").hidden=false;
+
+/* ---------- form ---------- */
+function drawStars(){$("starPicker").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===rating}" aria-label="${n} estrella${n>1?'s':''}" data-n="${n}">${starSvg(n<=rating)}</button>`).join("")}
+$("starPicker").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=+b.dataset.n;rating=(rating===n?0:n);drawStars()});
+function drawSwatches(){$("swatches").innerHTML=COLORS.map(c=>`<button type="button" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===color}" data-c="${c}"></button>`).join("")}
+$("swatches").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;color=b.dataset.c;drawSwatches()});
+function drawPhoto(){const u=safeUrl(cover);$("photoPrev").hidden=!u;if(u)$("photoPrev").src=u;$("photoClear").hidden=!u}
+
+async function shrink(file){
+  const img=await createImageBitmap(file);const s=Math.min(1,420/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+}
+$("fPhoto").addEventListener("change",async e=>{
+  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+  $("photoMsg").textContent="Subiendo…";
+  try{const blob=await shrink(f);cover=await toDataUrl(blob);$("photoMsg").textContent="";drawPhoto()}
+  catch{$("photoMsg").textContent="No se pudo subir la foto."}
+});
+$("photoClear").onclick=()=>{cover=null;drawPhoto()};
+
+function resetForm(){
+  editingId=null;rating=0;cover=null;color=COLORS[books.length%COLORS.length];
+  $("fTitle").value="";$("fAuthor").value="";
+  $("formTitleText").textContent="Nuevo libro";$("saveBtn").textContent="Guardar en el diario";
+  $("cancelBtn").hidden=$("delBtn").hidden=$("delConfirm").hidden=true;$("formErr").hidden=true;$("photoMsg").textContent="";
+  drawStars();drawSwatches();drawPhoto();render();
+}
+function editBook(id){
+  const b=books.find(x=>x.id===id);if(!b)return;
+  editingId=id;rating=b.rating||0;color=b.color||COLORS[0];cover=b.cover||null;
+  $("fTitle").value=b.title||"";$("fAuthor").value=b.author||"";
+  $("formTitleText").textContent="Editar libro";$("saveBtn").textContent="Guardar cambios";
+  $("cancelBtn").hidden=$("delBtn").hidden=false;$("delConfirm").hidden=true;$("formErr").hidden=true;
+  drawStars();drawSwatches();drawPhoto();render();
+  if(innerWidth<=860)$("bookForm").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function showErr(m){$("formErr").textContent=m;$("formErr").hidden=false}
+
+$("bookForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const title=$("fTitle").value.trim();
+  if(!title)return showErr("Escribe el título del libro.");
+  if(!rating)return showErr("Dale entre 1 y 5 estrellas.");
+  const prev=books.find(x=>x.id===editingId);
+  const end=prev?.end||today();
+  const lastEnd=books.map(x=>x.end).filter(Boolean).sort().pop();
+  const start=prev?.start||(lastEnd&&lastEnd<end?lastEnd:end);
+  const b={id:editingId||("b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+    title,author:$("fAuthor").value.trim(),start,end,rating,color,cover:cover||null,note:prev?.note||"",
+    example:false,created:prev?.created||Date.now()};
+  $("saveBtn").disabled=true;
+  try{await store.save(b);resetForm()}
+  catch(err){showErr(err?.code==="full"?"La tablet no tiene espacio para más: borra algún libro o alguna foto.":"No se pudo guardar. Inténtalo de nuevo.")}
+  finally{$("saveBtn").disabled=false}
+});
+$("cancelBtn").onclick=resetForm;
+$("delBtn").onclick=()=>{$("delBtn").hidden=true;$("delConfirm").hidden=false};
+$("delConfirm").onclick=async()=>{if(!editingId)return;try{await store.remove(editingId);resetForm()}catch{showErr("No se pudo borrar.")}};
+$("clearExamples").onclick=async()=>{for(const b of books.filter(x=>x.example)){try{await store.remove(b.id)}catch{}}};
+
+/* ---------- planner page ---------- */
+function bookHtml(b){
+  const u=safeUrl(b.cover);const c=b.color||COLORS[0];
+  const inner=u?`<img src="${esc(u)}" alt="">`
+    :`<div class="cover" style="background:${esc(c)};color:${textOn(c)}"><span class="t">${esc(b.title)}</span><span class="orn"></span><span class="a">${esc(b.author||"")}</span></div>`;
+  return `<div class="book" style="--spine:${esc(c)}"><div class="front">${inner}</div></div>`;
+}
+function render(){
+  const list=[...books].sort((a,b)=>(a.end||"").localeCompare(b.end||"")||(a.created||0)-(b.created||0)); // oldest first, like filling a page
+  const yr=new Date().getFullYear();
+  const durations=list.map(daysOf).filter(Boolean);
+  const avg=durations.length?durations.reduce((s,d)=>s+d,0)/durations.length:null;
+  const rated=list.filter(b=>b.rating);
+  const avgR=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:null;
+  const thisYear=list.filter(b=>(b.end||"").startsWith(String(yr))).length;
+  const n=v=>String(v).replace(".",",");
+  $("pace").innerHTML=list.length?`
+    <span class="chip c1"><b>${list.length}</b> leído${list.length>1?'s':''} · ${thisYear} en ${yr}</span>
+    <span class="chip c2"><b>${avg?n(avg<10?avg.toFixed(1):Math.round(avg)):"—"}</b> días por libro</span>
+    <span class="chip c3">a este ritmo <b>${avg?Math.round(365/avg):"—"}</b> al año</span>
+    <span class="chip c4">nota media <b>${avgR?n(avgR.toFixed(1)):"—"}</b> ★</span>`
+    :`<span class="chip c3">Tu primer libro irá en el primer hueco</span>`;
+  $("exampleBanner").hidden=!list.some(b=>b.example);
+
+  const empties=Math.max(3,(3-list.length%3)%3+3);
+  const filled=list.map(b=>{const d=daysOf(b);return `<button class="slot${b.id===editingId?' editing':''}" type="button" data-id="${esc(b.id)}" aria-label="Editar ${esc(b.title)}">
+      ${bookHtml(b)}
+      <span class="rate" aria-label="${b.rating} de 5 estrellas">${[1,2,3,4,5].map(i=>starSvg(i<=b.rating,"#2f2a38")).join("")}</span>
+      <span class="days">${d?`${d} día${d>1?'s':''}`:""}${b.example?' <span class="ex">ejemplo</span>':''}</span>
+    </button>`}).join("");
+  const blank=Array.from({length:empties},()=>`<button class="slot empty" type="button" data-empty="1" aria-label="Añadir un libro">
+      <div class="book"><div class="front"><span class="plus">+</span></div></div>
+      <span class="rate">${[1,2,3,4,5].map(()=>starSvg(false,"#2f2a38")).join("")}</span><span class="days">&nbsp;</span>
+    </button>`).join("");
+  $("books").innerHTML=filled+blank;
+
+  // shelf: oldest on the left, taller spine = more days reading
+  const maxD=Math.max(1,...durations);
+  $("shelf").innerHTML=list.length?list.map((b,i)=>{
+    const c=b.color||COLORS[0];const d=daysOf(b)||1;
+    const h=Math.round(120+70*(d/maxD));const w=36+((b.title||"").length%4)*4;
+    return `<button class="spine${i%7===6?' lean':''}" type="button" data-id="${esc(b.id)}" style="height:${h}px;width:${w}px;background:${esc(c)};color:${textOn(c)}" title="${esc(b.title)}" aria-label="Editar ${esc(b.title)}"><span>${esc(b.title)}</span></button>`
+  }).join(""):`<span class="shelf-empty">Tu estantería está vacía. Añade tu primer libro.</span>`;
+}
+$("shelf").addEventListener("click",e=>{const s=e.target.closest(".spine");if(s)editBook(s.dataset.id)});
+$("books").addEventListener("click",e=>{
+  const s=e.target.closest(".slot");if(!s)return;
+  if(s.dataset.id)editBook(s.dataset.id);
+  else{if(editingId)resetForm();$("fTitle").focus()}
+});
+
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(books,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="diario-lecturas-"+today()+".json";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+$("importFile").addEventListener("change",async e=>{
+  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+  try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw 0;
+    const clean=data.filter(b=>b&&typeof b.title==="string"&&b.id);
+    local.write(clean);books=clean;resetForm();$("status").textContent=`Copia recuperada: ${clean.length} libros`}
+  catch{$("status").textContent="Ese archivo no es una copia del diario."}
+});
+resetForm();
+</script>
+
+</body>
+</html>
