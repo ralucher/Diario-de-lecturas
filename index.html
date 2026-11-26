@@ -237,7 +237,7 @@ async function autoCover(b){
   const url=await findCover(b.title,b.author||"");
   const cur=local.read().find(x=>x.id===b.id);
   if(!cur||cur.cover)return;
-  if(!url){$("status").textContent=`No encontré la portada de «${b.title}». Puedes hacerle una foto.`;return}
+  if(!url){try{await store.save({...cur,coverTried:true})}catch{}$("status").textContent=`No encontré la portada de «${b.title}». Puedes hacerle una foto.`;return}
   try{await store.save({...cur,cover:url});$("status").textContent=`Portada añadida a «${b.title}» ✓`}
   catch{$("status").textContent="No se pudo guardar la portada."}
 }
@@ -254,6 +254,15 @@ const local={
 function startLocal(msg){store=local;books=local.read();$("status").textContent=msg;render()}
 
 startLocal("Guardado en esta tablet");$("photoBox").hidden=false;
+// first visit on a tablet: load the starting books from seed.json, then fetch any missing covers
+(async()=>{
+  let fresh=false;try{fresh=localStorage.getItem(local.key)===null}catch{}
+  if(fresh){
+    try{const d=await getJson("seed.json?v=1");const list=Array.isArray(d)?d.filter(b=>b&&b.id&&typeof b.title==="string"):[];
+      local.write(list);books=list;render()}catch{try{local.write([])}catch{}}
+  }
+  for(const b of books.filter(x=>!x.cover&&!x.noAuto&&!x.coverTried))await autoCover(b);
+})();
 
 /* ---------- form ---------- */
 function drawStars(){$("starPicker").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===rating}" aria-label="${n} estrella${n>1?'s':''}" data-n="${n}">${starSvg(n<=rating)}</button>`).join("")}
